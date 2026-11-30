@@ -7,11 +7,23 @@ After=graphical-session.target
 ExecStart=/usr/bin/nubtap
 Restart=on-failure
 NoNewPrivileges=yes
+CapabilityBoundingSet=
+PrivateNetwork=yes
 RestrictAddressFamilies=AF_UNIX
-LockPersonality=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%t/dconf
+PrivateTmp=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictNamespaces=yes
 RestrictRealtime=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
 SystemCallFilter=@system-service
+UMask=077
 
 [Install]
 WantedBy=graphical-session.target
