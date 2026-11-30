@@ -12,11 +12,16 @@ nubtap does not grab the stick.
 
 ## Install
 
+On Fedora 43 and newer:
+
 ```
-rpmbuild -ba packaging/nubtap.spec   # after placing the source tarball in ~/rpmbuild/SOURCES
-sudo dnf install ~/rpmbuild/RPMS/noarch/nubtap-*.rpm
+sudo dnf copr enable m-wilkowski/nubtap
+sudo dnf install nubtap
 sudo systemctl enable --now nubtap
 ```
+
+To build the package yourself, put `git archive --prefix=nubtap-VERSION/` output
+in `~/rpmbuild/SOURCES` and run `rpmbuild -ba packaging/nubtap.spec`.
 
 Turn it off with `sudo systemctl disable --now nubtap`.
 
