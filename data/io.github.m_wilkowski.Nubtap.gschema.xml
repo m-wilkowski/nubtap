@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="io.github.m_wilkowski.Nubtap" path="/io/github/m_wilkowski/Nubtap/">
+    <key name="enabled" type="b">
+      <default>true</default>
+      <summary>Tap to click</summary>
+      <description>Turn a short tap on the pointing stick into a left click.</description>
+    </key>
+    <key name="sensitivity" type="i">
+      <range min="1" max="5"/>
+      <default>3</default>
+      <summary>Tap sensitivity</summary>
+      <description>1 gives the fewest accidental clicks, 5 catches the lightest taps.</description>
+    </key>
+  </schema>
+</schemalist>

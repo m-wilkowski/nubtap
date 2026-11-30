@@ -1,0 +1,43 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nubtap\n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Pointing Stick Tap"
+msgstr "Stukanie TrackPointem"
+
+msgid "A short tap on the pointing stick works as a left click."
+msgstr "Krótkie stuknięcie w TrackPoint działa jak lewy przycisk myszy."
+
+msgid "Tap to click"
+msgstr "Stuknięcie klika"
+
+msgid "Try it"
+msgstr "Wypróbuj"
+
+msgid "Test field"
+msgstr "Pole testowe"
+
+msgid "Point here and tap the stick"
+msgstr "Najedź tu kursorem i stuknij w TrackPoint"
+
+msgid "The background service is not running"
+msgstr "Usługa w tle nie działa"
+
+msgid "Start"
+msgstr "Uruchom"
+
+msgid "Sensitivity"
+msgstr "Czułość"
+
+msgid "Low"
+msgstr "Niska"
+
+msgid "High"
+msgstr "Wysoka"
+
+msgid "Higher catches lighter taps, lower gives fewer accidental clicks"
+msgstr "Wyższa łapie lżejsze stuknięcia, niższa daje mniej przypadkowych kliknięć"

@@ -1,0 +1,2 @@
+# Let the user of the active seat read the pointing stick, so nubtap can run in the session.
+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_POINTINGSTICK}=="1", TAG+="uaccess"

@@ -1,31 +1,24 @@
 [Unit]
 Description=Left click on a pointing stick tap
-After=systemd-udevd.service
+PartOf=graphical-session.target
+After=graphical-session.target
 
 [Service]
 ExecStart=/usr/bin/nubtap
 Restart=on-failure
-DevicePolicy=closed
-DeviceAllow=char-input rw
-DeviceAllow=/dev/uinput rw
-CapabilityBoundingSet=
 NoNewPrivileges=yes
+CapabilityBoundingSet=
 PrivateNetwork=yes
 RestrictAddressFamilies=AF_UNIX
 ProtectSystem=strict
-ProtectHome=yes
+ProtectHome=read-only
+ReadWritePaths=%t/dconf
 PrivateTmp=yes
-ProtectProc=invisible
-ProcSubset=pid
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
-ProtectKernelLogs=yes
 ProtectControlGroups=yes
-ProtectClock=yes
-ProtectHostname=yes
 RestrictNamespaces=yes
 RestrictRealtime=yes
-RestrictSUIDSGID=yes
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 SystemCallArchitectures=native
@@ -33,4 +26,4 @@ SystemCallFilter=@system-service
 UMask=077
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=graphical-session.target

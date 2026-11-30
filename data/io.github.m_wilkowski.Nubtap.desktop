@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Pointing Stick Tap
+Name[pl]=Stukanie TrackPointem
+Comment=Tap the pointing stick to click
+Comment[pl]=Stuknięcie w TrackPoint jako kliknięcie
+Exec=nubtap-settings
+Icon=input-mouse
+Categories=Settings;HardwareSettings;
+Keywords=trackpoint;pointing stick;tap;click;
+Keywords[pl]=trackpoint;stukanie;kliknięcie;mysz;
+StartupNotify=true
