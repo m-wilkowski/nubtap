@@ -1,0 +1,44 @@
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+import nubtap
+
+DATA = os.path.join(os.path.dirname(__file__), "data")
+
+
+def count_taps(name):
+    return len(nubtap.replay(os.path.join(DATA, name), nubtap.Config()))
+
+
+class RecordingTest(unittest.TestCase):
+    def test_movement_gives_no_clicks(self):
+        self.assertEqual(count_taps("move.log"), 0)
+
+    def test_taps_are_detected(self):
+        self.assertEqual(count_taps("taps.log"), 38)
+
+    def test_resting_finger_and_aiming_give_no_clicks(self):
+        self.assertEqual(count_taps("rest-and-aim.log"), 0)
+
+
+class DetectorTest(unittest.TestCase):
+    def feed(self, events):
+        det = nubtap.Detector(nubtap.Config())
+        found = [det.motion(t, dx, dy) for t, dx, dy in events] + [det.close()]
+        return sum(t is not None for t in found)
+
+    def test_single_tap_after_idle(self):
+        self.assertEqual(self.feed([(5.0, 1, 0), (5.01, 0, 1)]), 1)
+
+    def test_tap_right_after_movement_is_ignored(self):
+        move = [(1.0 + i * 0.01, 4, 0) for i in range(30)]
+        self.assertEqual(self.feed(move + [(1.6, 1, 0)]), 0)
+
+    def test_tap_series_keeps_clicking(self):
+        self.assertEqual(self.feed([(5.0, 1, 0), (5.2, 1, 0), (5.4, 0, 1)]), 3)
+
+
+if __name__ == "__main__":
+    unittest.main()

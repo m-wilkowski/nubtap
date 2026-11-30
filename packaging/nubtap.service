@@ -1,0 +1,14 @@
+[Unit]
+Description=Left click on a pointing stick tap
+After=systemd-udevd.service
+
+[Service]
+ExecStart=/usr/bin/nubtap
+Restart=on-failure
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
