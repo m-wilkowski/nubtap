@@ -1,5 +1,5 @@
 Name:           nubtap
-Version:        0.1.0
+Version:        0.1.1
 Release:        1%{?dist}
 Summary:        Left click on a pointing stick tap
 License:        MIT
@@ -43,5 +43,10 @@ python3 -m unittest discover -s tests
 %config(noreplace) %{_sysconfdir}/nubtap.conf
 
 %changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.1.1-1
+- Ignore stick motion while a button is held (middle-button scrolling)
+- Log each tap to the journal at debug level
+- Restrict the service to input devices
+
 * Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.1.0-1
 - First release

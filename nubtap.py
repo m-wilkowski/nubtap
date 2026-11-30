@@ -37,6 +37,12 @@ class Detector:
         self.burst = []
         self.last_move_end = float("-inf")
         self.prev_tap = False
+        self.held = 0             # buttons held down right now
+        self.burst_held = False   # a button was held during the current burst
+
+    def button(self, down):
+        """Track physical buttons: stick motion with a button held is scrolling, not a tap."""
+        self.held = max(0, self.held + (1 if down else -1))
 
     def motion(self, t, dx, dy):
         """Add one motion report; return the start time of a tap it ended, or None."""
@@ -44,6 +50,7 @@ class Detector:
         if self.burst and t - self.burst[-1][0] >= self.cfg.gap:
             tap = self.close()
         self.burst.append((t, dx, dy))
+        self.burst_held |= self.held > 0
         return tap
 
     def close(self):
@@ -54,8 +61,10 @@ class Detector:
         travel = sum(abs(dx) + abs(dy) for _, dx, dy in self.burst)
         small = (end - start <= self.cfg.max_duration
                  and len(self.burst) <= self.cfg.max_events
-                 and travel <= self.cfg.max_travel)
+                 and travel <= self.cfg.max_travel
+                 and not self.burst_held)
         self.burst = []
+        self.burst_held = False
         if not small:
             self.last_move_end = end
             self.prev_tap = False
@@ -92,7 +101,8 @@ def find_device(evdev, name):
     return None
 
 
-def click(ui, ecodes):
+def click(ui, ecodes, t):
+    print(f"<7>nubtap: tap at {t:.3f}", flush=True)
     for value in (1, 0):
         ui.write(ecodes.EV_KEY, ecodes.BTN_LEFT, value)
         ui.syn()
@@ -105,11 +115,16 @@ def run(cfg):
     ui = evdev.UInput({ecodes.EV_KEY: [ecodes.BTN_LEFT],
                        ecodes.EV_REL: [ecodes.REL_X, ecodes.REL_Y]},
                       name="nubtap virtual button")
+    waiting = False
     while True:
         dev = find_device(evdev, cfg.device_name)
         if dev is None:
+            if not waiting:
+                print(f"nubtap: no input device named *{cfg.device_name}*, waiting", flush=True)
+                waiting = True
             time.sleep(2)
             continue
+        waiting = False
         print(f"nubtap: listening on {dev.path} ({dev.name})", flush=True)
         det = Detector(cfg)
         dx = dy = 0
@@ -117,18 +132,22 @@ def run(cfg):
             while True:
                 ready, _, _ = select.select([dev.fd], [], [], cfg.gap if det.burst else None)
                 if not ready:
-                    if det.close() is not None:
-                        click(ui, ecodes)
+                    tap = det.close()
+                    if tap is not None:
+                        click(ui, ecodes, tap)
                     continue
                 for ev in dev.read():
-                    if ev.type == ecodes.EV_REL:
+                    if ev.type == ecodes.EV_KEY and ev.value in (0, 1):
+                        det.button(ev.value == 1)
+                    elif ev.type == ecodes.EV_REL:
                         if ev.code == ecodes.REL_X:
                             dx += ev.value
                         elif ev.code == ecodes.REL_Y:
                             dy += ev.value
                     elif ev.type == ecodes.EV_SYN and (dx or dy):
-                        if det.motion(ev.timestamp(), dx, dy) is not None:
-                            click(ui, ecodes)
+                        tap = det.motion(ev.timestamp(), dx, dy)
+                        if tap is not None:
+                            click(ui, ecodes, tap)
                         dx = dy = 0
         except OSError as err:
             print(f"nubtap: lost {dev.path}: {err}", flush=True)

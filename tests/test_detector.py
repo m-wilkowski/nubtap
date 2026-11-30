@@ -36,6 +36,22 @@ class DetectorTest(unittest.TestCase):
         move = [(1.0 + i * 0.01, 4, 0) for i in range(30)]
         self.assertEqual(self.feed(move + [(1.6, 1, 0)]), 0)
 
+    def test_nudge_while_button_held_is_not_a_tap(self):
+        det = nubtap.Detector(nubtap.Config())
+        det.button(True)
+        found = [det.motion(5.0, 1, 0), det.motion(5.01, 0, 1)]
+        det.button(False)
+        found.append(det.close())
+        self.assertEqual([t for t in found if t is not None], [])
+
+    def test_tap_right_after_button_scroll_is_ignored(self):
+        det = nubtap.Detector(nubtap.Config())
+        det.button(True)
+        found = [det.motion(5.0 + i * 0.01, 3, 0) for i in range(20)]
+        det.button(False)
+        found += [det.motion(5.5, 1, 0), det.close()]
+        self.assertEqual([t for t in found if t is not None], [])
+
     def test_tap_series_keeps_clicking(self):
         self.assertEqual(self.feed([(5.0, 1, 0), (5.2, 1, 0), (5.4, 0, 1)]), 3)
 
