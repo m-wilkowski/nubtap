@@ -41,3 +41,22 @@ msgstr "Wysoka"
 
 msgid "Higher catches lighter taps, lower gives fewer accidental clicks"
 msgstr "Wyższa łapie lżejsze stuknięcia, niższa daje mniej przypadkowych kliknięć"
+
+msgid "Tapping"
+msgstr "Stukanie"
+
+msgid "Tap the stick to click"
+msgstr "Stuknięcie w TrackPoint klika"
+
+msgid "Tap Settings"
+msgstr "Ustawienia stukania"
+
+msgid "Sensitivity 1 (low)"
+msgstr "Czułość 1 (niska)"
+
+msgid "Sensitivity 5 (high)"
+msgstr "Czułość 5 (wysoka)"
+
+#, javascript-format
+msgid "Sensitivity %d"
+msgstr "Czułość %d"

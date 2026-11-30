@@ -1,5 +1,5 @@
 Name:           nubtap
-Version:        0.2.0
+Version:        0.3.0
 Release:        1%{?dist}
 Summary:        Left click on a pointing stick tap
 License:        MIT
@@ -18,7 +18,8 @@ Requires:       libadwaita
 %description
 nubtap turns a short tap on a ThinkPad pointing stick into a left mouse
 click, for sticks whose firmware ignores the kernel press_to_select switch.
-It runs in the user session and comes with a settings window.
+It runs in the user session and comes with a settings window and a
+GNOME Shell quick settings toggle.
 
 %prep
 %autosetup
@@ -33,6 +34,7 @@ install -Dm644 data/nubtap.service %{buildroot}%{_userunitdir}/nubtap.service
 install -Dm644 data/70-nubtap.rules %{buildroot}%{_udevrulesdir}/70-nubtap.rules
 install -Dm644 data/io.github.m_wilkowski.Nubtap.gschema.xml %{buildroot}%{_datadir}/glib-2.0/schemas/io.github.m_wilkowski.Nubtap.gschema.xml
 install -Dm644 data/io.github.m_wilkowski.Nubtap.desktop %{buildroot}%{_datadir}/applications/io.github.m_wilkowski.Nubtap.desktop
+install -Dm644 -t %{buildroot}%{_datadir}/gnome-shell/extensions/nubtap@m-wilkowski.github.io shell-extension/extension.js shell-extension/metadata.json
 install -Dm644 pl.mo %{buildroot}%{_datadir}/locale/pl/LC_MESSAGES/nubtap.mo
 %find_lang %{name}
 
@@ -70,8 +72,12 @@ fi
 %{_udevrulesdir}/70-nubtap.rules
 %{_datadir}/glib-2.0/schemas/io.github.m_wilkowski.Nubtap.gschema.xml
 %{_datadir}/applications/io.github.m_wilkowski.Nubtap.desktop
+%{_datadir}/gnome-shell/extensions/nubtap@m-wilkowski.github.io/
 
 %changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.3.0-1
+- GNOME Shell quick settings toggle with sensitivity menu
+
 * Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.2.0-1
 - Run in the user session instead of as a system service
 - Settings in GSettings: on/off and five sensitivity levels, applied at once
