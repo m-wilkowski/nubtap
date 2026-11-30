@@ -6,6 +6,7 @@ License:        MIT
 URL:            https://github.com/m-wilkowski/nubtap
 Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
+BuildRequires:  python3
 BuildRequires:  systemd-rpm-macros
 Requires:       python3-evdev
 %{?systemd_requires}
@@ -40,3 +41,7 @@ python3 -m unittest discover -s tests
 %{_bindir}/nubtap
 %{_unitdir}/nubtap.service
 %config(noreplace) %{_sysconfdir}/nubtap.conf
+
+%changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.1.0-1
+- First release
