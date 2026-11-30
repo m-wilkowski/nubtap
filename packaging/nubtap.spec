@@ -1,48 +1,83 @@
 Name:           nubtap
-Version:        0.1.1
+Version:        0.2.0
 Release:        1%{?dist}
 Summary:        Left click on a pointing stick tap
 License:        MIT
 URL:            https://github.com/m-wilkowski/nubtap
-Source0:        %{name}-%{version}.tar.gz
+Source0:        %{url}/archive/v%{version}/%{name}-%{version}.tar.gz
 BuildArch:      noarch
+BuildRequires:  gettext
 BuildRequires:  python3
 BuildRequires:  systemd-rpm-macros
 Requires:       python3-evdev
+Requires:       python3-gobject
+Requires:       gtk4
+Requires:       libadwaita
 %{?systemd_requires}
 
 %description
 nubtap turns a short tap on a ThinkPad pointing stick into a left mouse
 click, for sticks whose firmware ignores the kernel press_to_select switch.
+It runs in the user session and comes with a settings window.
 
 %prep
 %autosetup
 
+%build
+msgfmt -c -o pl.mo po/pl.po
+
 %install
 install -Dm755 nubtap.py %{buildroot}%{_bindir}/nubtap
-install -Dm644 packaging/nubtap.service %{buildroot}%{_unitdir}/nubtap.service
-install -Dm644 packaging/nubtap.conf %{buildroot}%{_sysconfdir}/nubtap.conf
+install -Dm755 nubtap-settings.py %{buildroot}%{_bindir}/nubtap-settings
+install -Dm644 data/nubtap.service %{buildroot}%{_userunitdir}/nubtap.service
+install -Dm644 data/70-nubtap.rules %{buildroot}%{_udevrulesdir}/70-nubtap.rules
+install -Dm644 data/io.github.m_wilkowski.Nubtap.gschema.xml %{buildroot}%{_datadir}/glib-2.0/schemas/io.github.m_wilkowski.Nubtap.gschema.xml
+install -Dm644 data/io.github.m_wilkowski.Nubtap.desktop %{buildroot}%{_datadir}/applications/io.github.m_wilkowski.Nubtap.desktop
+install -Dm644 pl.mo %{buildroot}%{_datadir}/locale/pl/LC_MESSAGES/nubtap.mo
+%find_lang %{name}
 
 %check
 python3 -m unittest discover -s tests
 
 %post
-%systemd_post nubtap.service
+%systemd_user_post nubtap.service
+udevadm trigger --subsystem-match=input --property-match=ID_INPUT_POINTINGSTICK=1 || :
+if [ $1 -eq 1 ]; then
+    systemctl --global enable nubtap.service || :
+fi
 
 %preun
-%systemd_preun nubtap.service
+%systemd_user_preun nubtap.service
 
 %postun
-%systemd_postun_with_restart nubtap.service
+%systemd_user_postun nubtap.service
 
-%files
+# 0.1.x ran as a system service; stop it and enable the user service instead.
+%posttrans
+if [ -L %{_sysconfdir}/systemd/system/multi-user.target.wants/nubtap.service ]; then
+    rm -f %{_sysconfdir}/systemd/system/multi-user.target.wants/nubtap.service
+    systemctl daemon-reload || :
+    systemctl stop nubtap.service || :
+    systemctl --global enable nubtap.service || :
+fi
+
+%files -f %{name}.lang
 %license LICENSE
 %doc README.md
 %{_bindir}/nubtap
-%{_unitdir}/nubtap.service
-%config(noreplace) %{_sysconfdir}/nubtap.conf
+%{_bindir}/nubtap-settings
+%{_userunitdir}/nubtap.service
+%{_udevrulesdir}/70-nubtap.rules
+%{_datadir}/glib-2.0/schemas/io.github.m_wilkowski.Nubtap.gschema.xml
+%{_datadir}/applications/io.github.m_wilkowski.Nubtap.desktop
 
 %changelog
+* Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.2.0-1
+- Run in the user session instead of as a system service
+- Settings in GSettings: on/off and five sensitivity levels, applied at once
+- Settings window with a test field
+- Drop /etc/nubtap.conf
+
 * Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.1.1-1
 - Ignore stick motion while a button is held (middle-button scrolling)
 - Log each tap to the journal at debug level

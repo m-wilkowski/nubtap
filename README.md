@@ -10,6 +10,10 @@ travel, that does not follow real pointer movement. It then sends a left click
 through a virtual `uinput` device. The pointer keeps working as before, because
 nubtap does not grab the stick.
 
+nubtap runs in your desktop session, not as root: a udev rule gives the user of
+the active seat access to the pointing stick, the same way Fedora already
+grants access to `/dev/uinput`.
+
 ## Install
 
 On Fedora 43 and newer:
@@ -17,22 +21,35 @@ On Fedora 43 and newer:
 ```
 sudo dnf copr enable m-wilkowski/nubtap
 sudo dnf install nubtap
-sudo systemctl enable --now nubtap
 ```
+
+Log out and back in, or start it right away with
+`systemctl --user enable --now nubtap`.
 
 To build the package yourself, put `git archive --prefix=nubtap-VERSION/` output
 in `~/rpmbuild/SOURCES` and run `rpmbuild -ba packaging/nubtap.spec`.
 
-Turn it off with `sudo systemctl disable --now nubtap`.
 
-## Tuning
 
-Thresholds live in `/etc/nubtap.conf`. To check new values against a recording
-without clicking anything:
+## Settings
+
+Open **Pointing Stick Tap** from the app grid to turn tapping on or off, pick a
+sensitivity from 1 (fewest accidental clicks) to 5 (catches the lightest taps)
+and try it on a test field. Changes apply at once. The same settings are in
+GSettings:
+
+```
+gsettings set io.github.m_wilkowski.Nubtap enabled false
+gsettings set io.github.m_wilkowski.Nubtap sensitivity 4
+```
+
+Each click nubtap sends is logged at debug level: `journalctl --user -u nubtap -p debug`.
+
+To check a sensitivity level against a recording without clicking anything:
 
 ```
 sudo libinput debug-events --device /dev/input/eventN > taps.log
-nubtap --config my.conf --replay taps.log
+nubtap --replay taps.log --sensitivity 4
 ```
 
 ## Tests

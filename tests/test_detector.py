@@ -8,8 +8,8 @@ import nubtap
 DATA = os.path.join(os.path.dirname(__file__), "data")
 
 
-def count_taps(name):
-    return len(nubtap.replay(os.path.join(DATA, name), nubtap.Config()))
+def count_taps(name, cfg=None):
+    return len(nubtap.replay(os.path.join(DATA, name), cfg or nubtap.Config()))
 
 
 class RecordingTest(unittest.TestCase):
@@ -21,6 +21,26 @@ class RecordingTest(unittest.TestCase):
 
     def test_resting_finger_and_aiming_give_no_clicks(self):
         self.assertEqual(count_taps("rest-and-aim.log"), 0)
+
+
+class SensitivityTest(unittest.TestCase):
+    def test_level_3_matches_defaults(self):
+        self.assertEqual(nubtap.Config.for_level(3), nubtap.Config())
+
+    def test_no_level_clicks_while_moving_or_resting(self):
+        for level in range(1, 6):
+            cfg = nubtap.Config.for_level(level)
+            self.assertEqual(count_taps("move.log", cfg), 0, level)
+            self.assertEqual(count_taps("rest-and-aim.log", cfg), 0, level)
+
+    def test_higher_level_catches_at_least_as_many_taps(self):
+        counts = [count_taps("taps.log", nubtap.Config.for_level(n)) for n in range(1, 6)]
+        self.assertEqual(counts, sorted(counts))
+
+    def test_level_out_of_range_is_rejected(self):
+        for level in (0, 6):
+            with self.assertRaises(ValueError):
+                nubtap.Config.for_level(level)
 
 
 class DetectorTest(unittest.TestCase):
