@@ -1,0 +1,8 @@
+{
+  "uuid": "nubtap@m-wilkowski.github.io",
+  "name": "Pointing Stick Tap",
+  "description": "Quick settings toggle for nubtap: turn tap to click on or off and pick the sensitivity.",
+  "url": "https://github.com/m-wilkowski/nubtap",
+  "gettext-domain": "nubtap",
+  "shell-version": ["49", "50", "51"]
+}

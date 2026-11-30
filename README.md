@@ -33,6 +33,11 @@ in `~/rpmbuild/SOURCES` and run `rpmbuild -ba packaging/nubtap.spec`.
 
 ## Settings
 
+Turn on the **Pointing Stick Tap** extension (in the Extensions app, or with
+`gnome-extensions enable nubtap@m-wilkowski.github.io` after logging in again)
+to get a **Tapping** toggle in quick settings, next to Wi-Fi and Bluetooth. Its
+menu picks the sensitivity and opens the settings window.
+
 Open **Pointing Stick Tap** from the app grid to turn tapping on or off, pick a
 sensitivity from 1 (fewest accidental clicks) to 5 (catches the lightest taps)
 and try it on a test field. Changes apply at once. The same settings are in
