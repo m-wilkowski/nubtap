@@ -9,36 +9,35 @@ msgstr ""
 msgid "Pointing Stick Tap"
 msgstr "Stukanie TrackPointem"
 
-msgid "A short tap on the red pointing stick works as a left click."
-msgstr "Krótkie stuknięcie w czerwony TrackPoint działa jak lewy przycisk myszy."
+msgid "A short tap on the pointing stick works as a left click."
+msgstr "Krótkie stuknięcie w TrackPoint działa jak lewy przycisk myszy."
 
 msgid "Tap to click"
 msgstr "Stuknięcie klika"
 
-msgid "Fewer accidental clicks"
-msgstr "Mniej przypadkowych kliknięć"
+msgid "Try it"
+msgstr "Wypróbuj"
 
-msgid "Lightest taps"
-msgstr "Najlżejsze stuknięcia"
+msgid "Test field"
+msgstr "Pole testowe"
+
+msgid "Point here and tap the stick"
+msgstr "Najedź tu kursorem i stuknij w TrackPoint"
+
+msgid "The background service is not running"
+msgstr "Usługa w tle nie działa"
+
+msgid "Start"
+msgstr "Uruchom"
 
 msgid "Sensitivity"
 msgstr "Czułość"
 
-msgid "Try it"
-msgstr "Wypróbuj"
+msgid "Low"
+msgstr "Niska"
 
-msgid "Move the pointer over the field below and tap the stick."
-msgstr "Najedź kursorem na pole poniżej i stuknij w TrackPoint."
+msgid "High"
+msgstr "Wysoka"
 
-#, c-format
-msgid "Clicks: %d"
-msgstr "Kliknięcia: %d"
-
-msgid "Background service"
-msgstr "Usługa w tle"
-
-msgid "Running"
-msgstr "Działa"
-
-msgid "Not running. Start it with: systemctl --user enable --now nubtap"
-msgstr "Nie działa. Uruchom ją poleceniem: systemctl --user enable --now nubtap"
+msgid "Higher catches lighter taps, lower gives fewer accidental clicks"
+msgstr "Wyższa łapie lżejsze stuknięcia, niższa daje mniej przypadkowych kliknięć"
