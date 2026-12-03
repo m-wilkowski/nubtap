@@ -1,6 +1,6 @@
 Name:           nubtap
 Version:        0.3.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Left click on a pointing stick tap
 License:        MIT
 URL:            https://github.com/m-wilkowski/nubtap
@@ -34,6 +34,7 @@ install -Dm644 data/nubtap.service %{buildroot}%{_userunitdir}/nubtap.service
 install -Dm644 data/70-nubtap.rules %{buildroot}%{_udevrulesdir}/70-nubtap.rules
 install -Dm644 data/io.github.m_wilkowski.Nubtap.gschema.xml %{buildroot}%{_datadir}/glib-2.0/schemas/io.github.m_wilkowski.Nubtap.gschema.xml
 install -Dm644 data/io.github.m_wilkowski.Nubtap.desktop %{buildroot}%{_datadir}/applications/io.github.m_wilkowski.Nubtap.desktop
+install -Dm644 data/io.github.m_wilkowski.Nubtap.svg %{buildroot}%{_datadir}/icons/hicolor/scalable/apps/io.github.m_wilkowski.Nubtap.svg
 install -Dm644 -t %{buildroot}%{_datadir}/gnome-shell/extensions/nubtap@m-wilkowski.github.io shell-extension/extension.js shell-extension/metadata.json
 install -Dm644 pl.mo %{buildroot}%{_datadir}/locale/pl/LC_MESSAGES/nubtap.mo
 %find_lang %{name}
@@ -72,9 +73,13 @@ fi
 %{_udevrulesdir}/70-nubtap.rules
 %{_datadir}/glib-2.0/schemas/io.github.m_wilkowski.Nubtap.gschema.xml
 %{_datadir}/applications/io.github.m_wilkowski.Nubtap.desktop
+%{_datadir}/icons/hicolor/scalable/apps/io.github.m_wilkowski.Nubtap.svg
 %{_datadir}/gnome-shell/extensions/nubtap@m-wilkowski.github.io/
 
 %changelog
+* Thu Dec 03 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.3.0-2
+- Application icon
+
 * Mon Nov 30 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.3.0-1
 - GNOME Shell quick settings toggle with sensitivity menu
 
