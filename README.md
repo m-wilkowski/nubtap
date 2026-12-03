@@ -38,6 +38,8 @@ Turn on the **Pointing Stick Tap** extension (in the Extensions app, or with
 to get a **Tapping** toggle in quick settings, next to Wi-Fi and Bluetooth. Its
 menu picks the sensitivity and opens the settings window.
 
+![Pointing Stick Tap window](docs/settings.png)
+
 Open **Pointing Stick Tap** from the app grid to turn tapping on or off, pick a
 sensitivity from 1 (fewest accidental clicks) to 5 (catches the lightest taps)
 and try it on a test field. Changes apply at once. The same settings are in
