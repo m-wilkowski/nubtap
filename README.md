@@ -50,6 +50,12 @@ gsettings set io.github.m_wilkowski.Nubtap enabled false
 gsettings set io.github.m_wilkowski.Nubtap sensitivity 4
 ```
 
+Some sticks keep moving the cursor for a second or two after scrolling with the
+middle button. **Stop drift after scrolling** (`filter-drift`) makes nubtap take
+over the stick and pass its events on through a copy named
+`nubtap pointing stick`, without that drift. If nubtap stops, the kernel hands
+the stick back to the desktop.
+
 Each click nubtap sends is logged at debug level: `journalctl --user -u nubtap -p debug`.
 
 To check a sensitivity level against a recording without clicking anything:

@@ -10,6 +10,10 @@ SCHEMA = "io.github.m_wilkowski.Nubtap"
 DEVICE_NAME = "TrackPoint"
 GAP = 0.10  # seconds of silence that end a burst of motion; also the click delay
 AIM_SPEED = 3  # |dx| + |dy| of one report that marks deliberate aiming, not a resting finger
+BTN_MIDDLE = 0x112
+DRIFT_STEP = 2      # largest |dx| or |dy| of a drift report
+DRIFT_QUIET = 0.4   # silence that ends the drift
+DRIFT_MAX = 3.0     # longest drift after button scrolling
 
 
 @dataclasses.dataclass
@@ -84,6 +88,34 @@ class Detector:
         return None
 
 
+class Settler:
+    """Drop the slow drift an Elan stick sends after the pressure of button scrolling."""
+
+    def __init__(self):
+        self.scrolling = None  # None: middle button up; False: down, no motion yet
+        self.until = self.last = None
+
+    def button(self, t, code, down):
+        if code != BTN_MIDDLE:
+            return
+        if not down and self.scrolling:
+            self.until, self.last = t + DRIFT_MAX, t
+        self.scrolling = False if down else None
+
+    def keep(self, t, dx, dy):
+        """Return whether a motion report should move the cursor."""
+        if self.scrolling is not None:
+            self.scrolling = True
+            return True
+        if self.until is None:
+            return True
+        if t > self.until or t - self.last >= DRIFT_QUIET or max(abs(dx), abs(dy)) > DRIFT_STEP:
+            self.until = None
+            return True
+        self.last = t
+        return False
+
+
 MOTION = re.compile(r"POINTER_MOTION\s+\d+\s+\+(\d+\.\d+)s.*\(\s*([-+]?\d+\.\d+)/\s*([-+]?\d+\.\d+)\)")
 
 
@@ -113,6 +145,10 @@ class Service:
                                 self.ecodes.EV_REL: [self.ecodes.REL_X, self.ecodes.REL_Y]},
                                name="nubtap virtual button")
         self.det = Detector(Config())
+        self.settler = Settler()
+        self.filter_drift = False
+        self.clone = None
+        self.frame = []
         self.dev = None
         self.watch = None
         self.close_timer = None
@@ -123,8 +159,13 @@ class Service:
     def apply_settings(self):
         self.det.cfg = Config.for_level(self.settings.get_int("sensitivity"))
         enabled = self.settings.get_boolean("enabled")
+        filter_drift = self.settings.get_boolean("filter-drift")
         print(f"nubtap: {'enabled' if enabled else 'disabled'}, "
-              f"sensitivity {self.settings.get_int('sensitivity')}", flush=True)
+              f"sensitivity {self.settings.get_int('sensitivity')}, "
+              f"drift filter {'on' if filter_drift else 'off'}", flush=True)
+        if filter_drift != self.filter_drift and self.dev is not None:
+            self.disconnect()
+        self.filter_drift = filter_drift
         if enabled and self.dev is None:
             self.connect()
         elif not enabled and self.dev is not None:
@@ -136,6 +177,9 @@ class Service:
             if DEVICE_NAME in dev.name:
                 self.dev = dev
                 self.det = Detector(self.det.cfg)
+                self.settler = Settler()
+                if self.filter_drift:
+                    self.take_over(dev)
                 self.watch = self.GLib.io_add_watch(
                     dev.fd, self.GLib.IO_IN | self.GLib.IO_ERR | self.GLib.IO_HUP, self.on_input)
                 print(f"nubtap: listening on {dev.path} ({dev.name})", flush=True)
@@ -147,6 +191,18 @@ class Service:
             self.waiting = True
         self.GLib.timeout_add_seconds(2, self.retry)
         return False
+
+    def take_over(self, dev):
+        """Grab the stick and pass its events on through a copy, so drift can be dropped."""
+        try:
+            dev.grab()
+        except OSError as err:
+            print(f"nubtap: cannot grab {dev.path}, drift filter off: {err}", flush=True)
+            return
+        self.clone = self.evdev.UInput.from_device(
+            dev, name="nubtap pointing stick", input_props=dev.input_props(),
+            bustype=dev.info.bustype, vendor=dev.info.vendor, product=dev.info.product)
+        self.frame = []
 
     def retry(self):
         if self.dev is None and self.settings.get_boolean("enabled"):
@@ -160,6 +216,9 @@ class Service:
         if self.watch:
             self.GLib.source_remove(self.watch)
             self.watch = None
+        if self.clone is not None:
+            self.clone.close()
+            self.clone = None
         dev, self.dev = self.dev, None
         if dev is not None:
             dev.close()
@@ -188,14 +247,19 @@ class Service:
             return False
         ec = self.ecodes
         for ev in events:
+            if self.clone is not None:
+                self.frame.append(ev)
             if ev.type == ec.EV_KEY and ev.value in (0, 1):
                 self.det.button(ev.value == 1)
+                self.settler.button(ev.timestamp(), ev.code, ev.value == 1)
             elif ev.type == ec.EV_REL:
                 if ev.code == ec.REL_X:
                     self.dx += ev.value
                 elif ev.code == ec.REL_Y:
                     self.dy += ev.value
-            elif ev.type == ec.EV_SYN and (self.dx or self.dy):
+            elif ev.type == ec.EV_SYN and self.clone is not None:
+                self.forward()
+            if ev.type == ec.EV_SYN and (self.dx or self.dy):
                 tap = self.det.motion(ev.timestamp(), self.dx, self.dy)
                 if tap is not None:
                     self.click(tap)
@@ -204,6 +268,15 @@ class Service:
                     self.GLib.source_remove(self.close_timer)
                 self.close_timer = self.GLib.timeout_add(int(GAP * 1000), self.on_burst_end)
         return True
+
+    def forward(self):
+        """Pass one report to the copy, without its motion if it is drift."""
+        frame, self.frame = self.frame, []
+        moved = self.dx or self.dy
+        keep = not moved or self.settler.keep(frame[-1].timestamp(), self.dx, self.dy)
+        for ev in frame:
+            if keep or ev.type != self.ecodes.EV_REL:
+                self.clone.write_event(ev)
 
     def run(self):
         self.GLib.MainLoop().run()

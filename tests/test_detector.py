@@ -96,5 +96,44 @@ class DetectorTest(unittest.TestCase):
         self.assertEqual(self.feed([(5.0, 1, 0), (5.2, 1, 0), (5.4, 0, 1)]), 3)
 
 
+class SettlerTest(unittest.TestCase):
+    def replay(self, name):
+        """Feed a recording of raw stick events; return (time, kept) for each motion report."""
+        settler = nubtap.Settler()
+        result = []
+        with open(os.path.join(DATA, name)) as log:
+            for line in log:
+                t, kind, a, b = line.split()
+                if kind == "KEY":
+                    settler.button(float(t), nubtap.BTN_MIDDLE if a == "BTN_MIDDLE" else 0, b == "1")
+                else:
+                    result.append((float(t), settler.keep(float(t), int(a), int(b))))
+        return result
+
+    def test_drift_after_button_scrolling_is_dropped(self):
+        reports = self.replay("scroll-drift.events")
+        dropped = [t for t, kept in reports if not kept]
+        drift = [t for t, _ in reports if 11.2147 <= t < 13.7]
+        self.assertEqual(dropped, drift)
+
+    def test_push_after_drift_moves_the_cursor(self):
+        reports = dict(self.replay("scroll-drift.events"))
+        self.assertTrue(reports[15.5578])
+
+    def test_strong_push_ends_the_drift_filter(self):
+        settler = nubtap.Settler()
+        settler.button(1.0, nubtap.BTN_MIDDLE, True)
+        settler.keep(1.1, 5, 0)
+        settler.button(1.5, nubtap.BTN_MIDDLE, False)
+        self.assertEqual([settler.keep(1.52, 1, 1), settler.keep(1.54, 4, 0), settler.keep(1.56, 1, 0)],
+                         [False, True, True])
+
+    def test_middle_click_without_scrolling_keeps_motion(self):
+        settler = nubtap.Settler()
+        settler.button(1.0, nubtap.BTN_MIDDLE, True)
+        settler.button(1.1, nubtap.BTN_MIDDLE, False)
+        self.assertTrue(settler.keep(1.2, 1, 0))
+
+
 if __name__ == "__main__":
     unittest.main()

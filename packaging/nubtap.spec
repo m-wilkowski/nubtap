@@ -1,5 +1,5 @@
 Name:           nubtap
-Version:        0.3.1
+Version:        0.4.0
 Release:        1%{?dist}
 Summary:        Left click on a pointing stick tap
 License:        MIT
@@ -77,7 +77,8 @@ fi
 %{_datadir}/gnome-shell/extensions/nubtap@m-wilkowski.github.io/
 
 %changelog
-* Sat Dec 05 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.3.1-1
+* Sat Dec 05 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.4.0-1
+- Optional filter for the drift after middle button scrolling
 - Accept a tap 0.2 s after aiming at sensitivity 3-5; keep the longer guard after a resting finger or button scrolling
 
 * Thu Dec 03 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.3.0-2
