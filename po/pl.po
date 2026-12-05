@@ -54,6 +54,12 @@ msgstr "Przerwa przy pisaniu"
 msgid "Ignores taps for half a second after a key press"
 msgstr "Pomija stuknięcia przez pół sekundy po naciśnięciu klawisza"
 
+msgid "Block buttons while typing"
+msgstr "Blokuj przyciski podczas pisania"
+
+msgid "Ignores the stick buttons for half a second after a key press"
+msgstr "Pomija przyciski drążka przez pół sekundy po naciśnięciu klawisza"
+
 msgid "Tapping"
 msgstr "Stukanie"
 

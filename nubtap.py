@@ -127,6 +127,22 @@ class Settler:
         return False
 
 
+class ButtonGate:
+    """Drop stick button presses that come right after a key press, with their releases."""
+
+    def __init__(self):
+        self.dropped = set()
+
+    def keep(self, code, value, typing):
+        if value == 1 and typing:
+            self.dropped.add(code)
+            return False
+        if value == 0 and code in self.dropped:
+            self.dropped.discard(code)
+            return False
+        return True
+
+
 MOTION = re.compile(r"POINTER_MOTION\s+\d+\s+\+(\d+\.\d+)s.*\(\s*([-+]?\d+\.\d+)/\s*([-+]?\d+\.\d+)\)")
 
 
@@ -157,7 +173,8 @@ class Service:
                                name="nubtap virtual button")
         self.det = Detector(Config())
         self.settler = Settler()
-        self.filter_drift = False
+        self.gate = ButtonGate()
+        self.filter_drift = self.block_buttons = False
         self.clone = None
         self.frame = []
         self.dev = None
@@ -171,12 +188,14 @@ class Service:
         self.det.cfg = Config.for_level(self.settings.get_int("sensitivity"))
         enabled = self.settings.get_boolean("enabled")
         filter_drift = self.settings.get_boolean("filter-drift")
+        block_buttons = self.settings.get_boolean("block-buttons-while-typing")
         print(f"nubtap: {'enabled' if enabled else 'disabled'}, "
               f"sensitivity {self.settings.get_int('sensitivity')}, "
-              f"drift filter {'on' if filter_drift else 'off'}", flush=True)
-        if filter_drift != self.filter_drift and self.dev is not None:
+              f"drift filter {'on' if filter_drift else 'off'}, "
+              f"button block {'on' if block_buttons else 'off'}", flush=True)
+        if (filter_drift or block_buttons) != (self.filter_drift or self.block_buttons) and self.dev is not None:
             self.disconnect()
-        self.filter_drift = filter_drift
+        self.filter_drift, self.block_buttons = filter_drift, block_buttons
         if enabled and self.dev is None:
             self.connect()
         elif not enabled and self.dev is not None:
@@ -189,7 +208,8 @@ class Service:
                 self.dev = dev
                 self.det = Detector(self.det.cfg)
                 self.settler = Settler()
-                if self.filter_drift:
+                self.gate = ButtonGate()
+                if self.filter_drift or self.block_buttons:
                     self.take_over(dev)
                 self.watch = self.GLib.io_add_watch(
                     dev.fd, self.GLib.IO_IN | self.GLib.IO_ERR | self.GLib.IO_HUP, self.on_input)
@@ -204,11 +224,11 @@ class Service:
         return False
 
     def take_over(self, dev):
-        """Grab the stick and pass its events on through a copy, so drift can be dropped."""
+        """Grab the stick and pass its events on through a copy, so drift and stray presses can be dropped."""
         try:
             dev.grab()
         except OSError as err:
-            print(f"nubtap: cannot grab {dev.path}, drift filter off: {err}", flush=True)
+            print(f"nubtap: cannot grab {dev.path}, drift filter and button block off: {err}", flush=True)
             return
         self.clone = self.evdev.UInput.from_device(
             dev, name="nubtap pointing stick", input_props=dev.input_props(),
@@ -284,13 +304,22 @@ class Service:
         return True
 
     def forward(self):
-        """Pass one report to the copy, without its motion if it is drift."""
+        """Pass one report to the copy, without drift and without presses made while typing."""
         frame, self.frame = self.frame, []
+        ec = self.ecodes
         moved = self.dx or self.dy
-        keep = not moved or self.settler.keep(frame[-1].timestamp(), self.dx, self.dy)
+        keep = not (self.filter_drift and moved) or self.settler.keep(frame[-1].timestamp(), self.dx, self.dy)
+        typing = None
         for ev in frame:
-            if keep or ev.type != self.ecodes.EV_REL:
-                self.clone.write_event(ev)
+            if ev.type == ec.EV_REL and not keep:
+                continue
+            if ev.type == ec.EV_KEY and self.block_buttons:
+                if typing is None:
+                    typing = typed_recently(TYPING_MARK, time.time())
+                if not self.gate.keep(ev.code, ev.value, typing):
+                    print(f"<7>nubtap: button {ev.code:#x} {'press' if ev.value else 'release'} dropped while typing", flush=True)
+                    continue
+            self.clone.write_event(ev)
 
     def run(self):
         self.GLib.MainLoop().run()

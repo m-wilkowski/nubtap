@@ -22,5 +22,10 @@
       <summary>Pause while typing</summary>
       <description>Ignore taps for half a second after a key press. Needs nubtap-keywatch.service.</description>
     </key>
+    <key name="block-buttons-while-typing" type="b">
+      <default>true</default>
+      <summary>Block stick buttons while typing</summary>
+      <description>Take over the pointing stick and drop presses of its buttons for half a second after a key press. Needs nubtap-keywatch.service.</description>
+    </key>
   </schema>
 </schemalist>
