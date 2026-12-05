@@ -17,10 +17,16 @@ class RecordingTest(unittest.TestCase):
         self.assertEqual(count_taps("move.log"), 0)
 
     def test_taps_are_detected(self):
-        self.assertEqual(count_taps("taps.log"), 38)
+        self.assertEqual(count_taps("taps.log"), 40)
 
     def test_resting_finger_and_aiming_give_no_clicks(self):
         self.assertEqual(count_taps("rest-and-aim.log"), 0)
+
+    def test_taps_right_after_aiming_are_detected(self):
+        self.assertEqual(count_taps("tap-after-move.log"), 11)
+
+    def test_stopping_without_tap_gives_at_most_one_click(self):
+        self.assertLessEqual(count_taps("stop-without-tap.log"), 1)
 
 
 class SensitivityTest(unittest.TestCase):
@@ -32,6 +38,12 @@ class SensitivityTest(unittest.TestCase):
             cfg = nubtap.Config.for_level(level)
             self.assertEqual(count_taps("move.log", cfg), 0, level)
             self.assertEqual(count_taps("rest-and-aim.log", cfg), 0, level)
+
+    def test_low_levels_ignore_taps_right_after_aiming(self):
+        for level in (1, 2):
+            cfg = nubtap.Config.for_level(level)
+            self.assertEqual(count_taps("tap-after-move.log", cfg), 0, level)
+            self.assertEqual(count_taps("stop-without-tap.log", cfg), 0, level)
 
     def test_higher_level_catches_at_least_as_many_taps(self):
         counts = [count_taps("taps.log", nubtap.Config.for_level(n)) for n in range(1, 6)]
@@ -54,7 +66,15 @@ class DetectorTest(unittest.TestCase):
 
     def test_tap_right_after_movement_is_ignored(self):
         move = [(1.0 + i * 0.01, 4, 0) for i in range(30)]
-        self.assertEqual(self.feed(move + [(1.6, 1, 0)]), 0)
+        self.assertEqual(self.feed(move + [(1.44, 1, 0)]), 0)
+
+    def test_tap_soon_after_movement_is_detected(self):
+        move = [(1.0 + i * 0.01, 4, 0) for i in range(30)]
+        self.assertEqual(self.feed(move + [(1.6, 1, 0)]), 1)
+
+    def test_tap_soon_after_slow_drift_is_ignored(self):
+        drift = [(1.0 + i * 0.03, 1, 0) for i in range(10)]
+        self.assertEqual(self.feed(drift + [(1.6, 1, 0)]), 0)
 
     def test_nudge_while_button_held_is_not_a_tap(self):
         det = nubtap.Detector(nubtap.Config())

@@ -9,6 +9,7 @@ import sys
 SCHEMA = "io.github.m_wilkowski.Nubtap"
 DEVICE_NAME = "TrackPoint"
 GAP = 0.10  # seconds of silence that end a burst of motion; also the click delay
+AIM_SPEED = 3  # |dx| + |dy| of one report that marks deliberate aiming, not a resting finger
 
 
 @dataclasses.dataclass
@@ -16,15 +17,16 @@ class Config:
     max_duration: float = 0.06  # longest burst that still counts as a tap
     max_events: int = 5
     max_travel: int = 12        # sum of |dx| + |dy| in raw device units
-    guard: float = 0.70         # ignore taps this soon after real movement
+    guard: float = 0.70         # ignore taps this soon after a resting finger drifts the stick
+    aim_guard: float = 0.20     # ignore taps this soon after deliberate aiming
 
     # Sensitivity 1 (fewest accidental clicks) to 5 (catches the lightest taps).
     LEVELS = {
-        1: (0.04, 3, 6, 1.00),
-        2: (0.05, 4, 9, 0.85),
-        3: (0.06, 5, 12, 0.70),
-        4: (0.08, 6, 16, 0.70),
-        5: (0.10, 7, 20, 0.70),
+        1: (0.04, 3, 6, 1.00, 1.00),
+        2: (0.05, 4, 9, 0.85, 0.85),
+        3: (0.06, 5, 12, 0.70, 0.20),
+        4: (0.08, 6, 16, 0.70, 0.20),
+        5: (0.10, 7, 20, 0.70, 0.20),
     }
 
     @classmethod
@@ -39,6 +41,7 @@ class Detector:
         self.cfg = cfg
         self.burst = []
         self.last_move_end = float("-inf")
+        self.last_guard = 0.0
         self.prev_tap = False
         self.held = 0             # buttons held down right now
         self.burst_held = False   # a button was held during the current burst
@@ -61,18 +64,21 @@ class Detector:
         if not self.burst:
             return None
         start, end = self.burst[0][0], self.burst[-1][0]
-        travel = sum(abs(dx) + abs(dy) for _, dx, dy in self.burst)
+        steps = [abs(dx) + abs(dy) for _, dx, dy in self.burst]
+        travel = sum(steps)
         small = (end - start <= self.cfg.max_duration
                  and len(self.burst) <= self.cfg.max_events
                  and travel <= self.cfg.max_travel
                  and not self.burst_held)
+        aimed = max(steps) >= AIM_SPEED and not self.burst_held
         self.burst = []
         self.burst_held = False
         if not small:
             self.last_move_end = end
+            self.last_guard = self.cfg.aim_guard if aimed else self.cfg.guard
             self.prev_tap = False
             return None
-        if self.prev_tap or start - self.last_move_end >= self.cfg.guard:
+        if self.prev_tap or start - self.last_move_end >= self.last_guard:
             self.prev_tap = True
             return start
         return None
