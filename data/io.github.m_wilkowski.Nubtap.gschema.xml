@@ -17,5 +17,10 @@
       <summary>Stop drift after scrolling</summary>
       <description>Take over the pointing stick and drop the slow drift it sends after scrolling with the middle button.</description>
     </key>
+    <key name="pause-while-typing" type="b">
+      <default>true</default>
+      <summary>Pause while typing</summary>
+      <description>Ignore taps for half a second after a key press. Needs nubtap-keywatch.service.</description>
+    </key>
   </schema>
 </schemalist>

@@ -56,6 +56,13 @@ over the stick and pass its events on through a copy named
 `nubtap pointing stick`, without that drift. If nubtap stops, the kernel hands
 the stick back to the desktop.
 
+**Pause while typing** (`pause-while-typing`, on by default) ignores taps for
+half a second after a key press. Reading the keyboard means reading everything
+typed on it, so a separate system service, `nubtap-keywatch`, does it as root
+and tells nubtap only the time of a recent key press, rounded to a quarter second,
+in `/run/nubtap/typing`. Only the user of the active seat can enter
+`/run/nubtap`, through a POSIX ACL.
+
 Each click nubtap sends is logged at debug level: `journalctl --user -u nubtap -p debug`.
 
 To check a sensitivity level against a recording without clicking anything:

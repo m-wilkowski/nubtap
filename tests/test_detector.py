@@ -1,11 +1,17 @@
+import importlib.util
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 import nubtap
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
+spec = importlib.util.spec_from_file_location(
+    "keywatch", os.path.join(os.path.dirname(__file__), "..", "nubtap-keywatch.py"))
+keywatch = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(keywatch)
 
 
 def count_taps(name, cfg=None):
@@ -133,6 +139,39 @@ class SettlerTest(unittest.TestCase):
         settler.button(1.0, nubtap.BTN_MIDDLE, True)
         settler.button(1.1, nubtap.BTN_MIDDLE, False)
         self.assertTrue(settler.keep(1.2, 1, 0))
+
+
+class TypingTest(unittest.TestCase):
+    KEY_A, KEY_LEFTCTRL = 30, 29
+
+    def test_letter_marks_typing(self):
+        self.assertTrue(keywatch.Throttle().press(1.0, self.KEY_A))
+
+    def test_modifier_alone_is_not_typing(self):
+        self.assertFalse(keywatch.Throttle().press(1.0, self.KEY_LEFTCTRL))
+
+    def test_fast_typing_is_marked_at_most_every_quarter_second(self):
+        throttle = keywatch.Throttle()
+        marks = [throttle.press(1.0 + i * 0.1, self.KEY_A) for i in range(6)]
+        self.assertEqual(marks, [True, False, False, True, False, False])
+
+    def test_tap_soon_after_typing_is_held_back(self):
+        with tempfile.NamedTemporaryFile() as mark:
+            os.utime(mark.name, (100.0, 100.0))
+            self.assertTrue(nubtap.typed_recently(mark.name, 100.4))
+            self.assertFalse(nubtap.typed_recently(mark.name, 100.8))
+
+    def test_closed_mark_directory_means_no_typing(self):
+        with tempfile.TemporaryDirectory() as closed:
+            open(os.path.join(closed, "typing"), "w").close()
+            os.chmod(closed, 0)
+            try:
+                self.assertFalse(nubtap.typed_recently(os.path.join(closed, "typing"), 1e10))
+            finally:
+                os.chmod(closed, 0o700)
+
+    def test_missing_mark_means_no_typing(self):
+        self.assertFalse(nubtap.typed_recently("/nonexistent/nubtap-typing", 100.0))
 
 
 if __name__ == "__main__":

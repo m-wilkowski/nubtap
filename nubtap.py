@@ -3,14 +3,18 @@
 
 import argparse
 import dataclasses
+import os
 import re
 import sys
+import time
 
 SCHEMA = "io.github.m_wilkowski.Nubtap"
 DEVICE_NAME = "TrackPoint"
 GAP = 0.10  # seconds of silence that end a burst of motion; also the click delay
 AIM_SPEED = 3  # |dx| + |dy| of one report that marks deliberate aiming, not a resting finger
 BTN_MIDDLE = 0x112
+TYPING_MARK = "/run/nubtap/typing"  # written by nubtap-keywatch on key presses
+TYPING_PAUSE = 0.5  # seconds after a key press when taps do not click
 DRIFT_STEP = 2      # largest |dx| or |dy| of a drift report
 DRIFT_QUIET = 0.4   # silence that ends the drift
 DRIFT_MAX = 3.0     # longest drift after button scrolling
@@ -86,6 +90,13 @@ class Detector:
             self.prev_tap = True
             return start
         return None
+
+
+def typed_recently(path, now):
+    try:
+        return now - os.stat(path).st_mtime < TYPING_PAUSE
+    except (FileNotFoundError, PermissionError):  # no key pressed since nubtap-keywatch started
+        return False
 
 
 class Settler:
@@ -224,6 +235,9 @@ class Service:
             dev.close()
 
     def click(self, t):
+        if self.settings.get_boolean("pause-while-typing") and typed_recently(TYPING_MARK, time.time()):
+            print(f"<7>nubtap: tap at {t:.3f} ignored while typing", flush=True)
+            return
         print(f"<7>nubtap: tap at {t:.3f}", flush=True)
         for value in (1, 0):
             self.ui.write(self.ecodes.EV_KEY, self.ecodes.BTN_LEFT, value)
