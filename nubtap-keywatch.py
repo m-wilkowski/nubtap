@@ -2,11 +2,12 @@
 """Tell nubtap when the keyboard is in use, so taps can wait while you type.
 
 Runs as root, because reading a keyboard means reading everything typed on it.
-nubtap learns only the time of a recent key press, at most every quarter second,
-from a file that only the user of the active seat can read.
+nubtap learns only the time of a recent key press, rounded to a quarter second,
+from a directory that only the user of the active seat can enter.
 """
 
 import os
+import pwd
 import select
 import sys
 import time
@@ -48,6 +49,8 @@ def mark(t):
     uid = seat_uid()
     if uid is None:
         return
+    os.chown(os.path.dirname(MARK), -1, pwd.getpwuid(uid).pw_gid)
+    t -= t % THROTTLE
     new = MARK + ".new"
     if os.path.lexists(new):
         os.unlink(new)
