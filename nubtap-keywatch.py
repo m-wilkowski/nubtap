@@ -6,6 +6,7 @@ nubtap learns only the time of a recent key press, rounded to a quarter second,
 from a directory that only the user of the active seat can enter.
 """
 
+import grp
 import os
 import pwd
 import select
@@ -19,6 +20,7 @@ RESCAN = 5       # seconds between looks for new keyboards
 EV_KEY, KEY_ESC, KEY_A, KEY_KPDOT = 1, 1, 30, 83
 MODIFIERS = {29, 42, 54, 56, 97, 100, 125, 126}  # Ctrl, Shift, Alt and Super, left and right
 TYPING = set(range(KEY_ESC, KEY_KPDOT + 1)) - MODIFIERS
+warned = set()  # users already told about a shared group
 
 
 class Throttle:
@@ -45,11 +47,26 @@ def seat_uid():
     return None
 
 
+def private_gid(uid):
+    """Return the user's own group, or None if the primary group is shared with others."""
+    user = pwd.getpwuid(uid)
+    group = grp.getgrgid(user.pw_gid)
+    if group.gr_name == user.pw_name and set(group.gr_mem) <= {user.pw_name}:
+        return user.pw_gid
+    return None
+
+
 def mark(t):
     uid = seat_uid()
     if uid is None:
         return
-    os.chown(os.path.dirname(MARK), -1, pwd.getpwuid(uid).pw_gid)
+    gid = private_gid(uid)
+    if gid is None:
+        if uid not in warned:
+            print(f"nubtap-keywatch: uid {uid} has no private group, not marking", flush=True)
+            warned.add(uid)
+        return
+    os.chown(os.path.dirname(MARK), -1, gid)
     t -= t % THROTTLE
     new = MARK + ".new"
     if os.path.lexists(new):
