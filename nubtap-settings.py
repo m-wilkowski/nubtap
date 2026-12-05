@@ -41,6 +41,10 @@ class Window(Adw.ApplicationWindow):
             subtitle=_("Holds the cursor still while the stick settles after middle button scrolling"))
         settings.bind("filter-drift", settle, "active", Gio.SettingsBindFlags.DEFAULT)
         drift.add(settle)
+        typing = Adw.SwitchRow(title=_("Pause while typing"),
+                               subtitle=_("Ignores taps for half a second after a key press"))
+        settings.bind("pause-while-typing", typing, "active", Gio.SettingsBindFlags.DEFAULT)
+        drift.add(typing)
         page.add(drift)
 
         test = Adw.PreferencesGroup(title=_("Try it"))

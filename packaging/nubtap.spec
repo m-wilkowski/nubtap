@@ -31,6 +31,8 @@ msgfmt -c -o pl.mo po/pl.po
 install -Dm755 nubtap.py %{buildroot}%{_bindir}/nubtap
 install -Dm755 nubtap-settings.py %{buildroot}%{_bindir}/nubtap-settings
 install -Dm644 data/nubtap.service %{buildroot}%{_userunitdir}/nubtap.service
+install -Dm755 nubtap-keywatch.py %{buildroot}%{_libexecdir}/nubtap-keywatch
+install -Dm644 data/nubtap-keywatch.service %{buildroot}%{_unitdir}/nubtap-keywatch.service
 install -Dm644 data/70-nubtap.rules %{buildroot}%{_udevrulesdir}/70-nubtap.rules
 install -Dm644 data/io.github.m_wilkowski.Nubtap.gschema.xml %{buildroot}%{_datadir}/glib-2.0/schemas/io.github.m_wilkowski.Nubtap.gschema.xml
 install -Dm644 data/io.github.m_wilkowski.Nubtap.desktop %{buildroot}%{_datadir}/applications/io.github.m_wilkowski.Nubtap.desktop
@@ -44,6 +46,10 @@ python3 -m unittest discover -s tests
 
 %post
 %systemd_user_post nubtap.service
+%systemd_post nubtap-keywatch.service
+if [ $1 -eq 1 ]; then
+    systemctl enable --now nubtap-keywatch.service || :
+fi
 udevadm trigger --subsystem-match=input --property-match=ID_INPUT_POINTINGSTICK=1 || :
 if [ $1 -eq 1 ]; then
     systemctl --global enable nubtap.service || :
@@ -51,9 +57,15 @@ fi
 
 %preun
 %systemd_user_preun nubtap.service
+%systemd_preun nubtap-keywatch.service
 
 %postun
 %systemd_user_postun nubtap.service
+%systemd_postun_with_restart nubtap-keywatch.service
+
+# nubtap-keywatch is new in 0.4.0; turn it on for upgrades too.
+%triggerun -- nubtap < 0.4.0
+systemctl enable --now nubtap-keywatch.service || :
 
 # 0.1.x ran as a system service; stop it and enable the user service instead.
 %posttrans
@@ -70,6 +82,8 @@ fi
 %{_bindir}/nubtap
 %{_bindir}/nubtap-settings
 %{_userunitdir}/nubtap.service
+%{_libexecdir}/nubtap-keywatch
+%{_unitdir}/nubtap-keywatch.service
 %{_udevrulesdir}/70-nubtap.rules
 %{_datadir}/glib-2.0/schemas/io.github.m_wilkowski.Nubtap.gschema.xml
 %{_datadir}/applications/io.github.m_wilkowski.Nubtap.desktop
@@ -79,6 +93,7 @@ fi
 %changelog
 * Sat Dec 05 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.4.0-1
 - Optional filter for the drift after middle button scrolling
+- Pause taps while typing, with the nubtap-keywatch system service
 - Accept a tap 0.2 s after aiming at sensitivity 3-5; keep the longer guard after a resting finger or button scrolling
 
 * Thu Dec 03 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.3.0-2

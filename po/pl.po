@@ -48,6 +48,12 @@ msgstr "Bez dryfu po przewijaniu"
 msgid "Holds the cursor still while the stick settles after middle button scrolling"
 msgstr "Kursor stoi, gdy TrackPoint uspokaja się po przewijaniu środkowym przyciskiem"
 
+msgid "Pause while typing"
+msgstr "Przerwa przy pisaniu"
+
+msgid "Ignores taps for half a second after a key press"
+msgstr "Pomija stuknięcia przez pół sekundy po naciśnięciu klawisza"
+
 msgid "Tapping"
 msgstr "Stukanie"
 
