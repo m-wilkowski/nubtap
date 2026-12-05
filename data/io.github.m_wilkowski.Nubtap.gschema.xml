@@ -12,5 +12,10 @@
       <summary>Tap sensitivity</summary>
       <description>1 gives the fewest accidental clicks, 5 catches the lightest taps.</description>
     </key>
+    <key name="filter-drift" type="b">
+      <default>false</default>
+      <summary>Stop drift after scrolling</summary>
+      <description>Take over the pointing stick and drop the slow drift it sends after scrolling with the middle button.</description>
+    </key>
   </schema>
 </schemalist>

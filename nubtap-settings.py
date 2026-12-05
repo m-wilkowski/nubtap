@@ -35,6 +35,14 @@ class Window(Adw.ApplicationWindow):
         tap.add(self.sensitivity_row(settings))
         page.add(tap)
 
+        drift = Adw.PreferencesGroup()
+        settle = Adw.SwitchRow(
+            title=_("Stop drift after scrolling"),
+            subtitle=_("Holds the cursor still while the stick settles after middle button scrolling"))
+        settings.bind("filter-drift", settle, "active", Gio.SettingsBindFlags.DEFAULT)
+        drift.add(settle)
+        page.add(drift)
+
         test = Adw.PreferencesGroup(title=_("Try it"))
         self.count = 0
         self.counter = Gtk.Label(label="0", css_classes=["numeric", "title-4"])

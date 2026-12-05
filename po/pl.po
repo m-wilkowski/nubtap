@@ -42,6 +42,12 @@ msgstr "Wysoka"
 msgid "Higher catches lighter taps, lower gives fewer accidental clicks"
 msgstr "Wyższa łapie lżejsze stuknięcia, niższa daje mniej przypadkowych kliknięć"
 
+msgid "Stop drift after scrolling"
+msgstr "Bez dryfu po przewijaniu"
+
+msgid "Holds the cursor still while the stick settles after middle button scrolling"
+msgstr "Kursor stoi, gdy TrackPoint uspokaja się po przewijaniu środkowym przyciskiem"
+
 msgid "Tapping"
 msgstr "Stukanie"
 
