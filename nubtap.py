@@ -95,7 +95,7 @@ class Detector:
 def typed_recently(path, now):
     try:
         return now - os.stat(path).st_mtime < TYPING_PAUSE
-    except FileNotFoundError:
+    except (FileNotFoundError, PermissionError):  # no key pressed since nubtap-keywatch started
         return False
 
 

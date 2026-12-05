@@ -161,6 +161,15 @@ class TypingTest(unittest.TestCase):
             self.assertTrue(nubtap.typed_recently(mark.name, 100.4))
             self.assertFalse(nubtap.typed_recently(mark.name, 100.8))
 
+    def test_closed_mark_directory_means_no_typing(self):
+        with tempfile.TemporaryDirectory() as closed:
+            open(os.path.join(closed, "typing"), "w").close()
+            os.chmod(closed, 0)
+            try:
+                self.assertFalse(nubtap.typed_recently(os.path.join(closed, "typing"), 1e10))
+            finally:
+                os.chmod(closed, 0o700)
+
     def test_missing_mark_means_no_typing(self):
         self.assertFalse(nubtap.typed_recently("/nonexistent/nubtap-typing", 100.0))
 

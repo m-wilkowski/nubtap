@@ -6,6 +6,7 @@ nubtap learns only the time of a recent key press, rounded to a quarter second,
 from a directory that only the user of the active seat can enter.
 """
 
+import glob
 import os
 import select
 import struct
@@ -80,7 +81,7 @@ def main():
     throttle = Throttle()
     keyboards = {}
     while True:
-        present = set(evdev.list_devices())
+        present = set(glob.glob("/dev/input/event*"))  # list_devices() skips read-only devices
         for path in present - keyboards.keys():
             dev = evdev.InputDevice(path)
             if KEY_A in dev.capabilities().get(EV_KEY, []):
