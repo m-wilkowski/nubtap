@@ -1,5 +1,5 @@
 Name:           nubtap
-Version:        0.4.0
+Version:        0.5.0
 Release:        1%{?dist}
 Summary:        Left click on a pointing stick tap
 License:        MIT
@@ -91,6 +91,9 @@ fi
 %{_datadir}/gnome-shell/extensions/nubtap@m-wilkowski.github.io/
 
 %changelog
+* Sat Dec 05 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.5.0-1
+- Block the stick buttons for half a second after a key press
+
 * Sat Dec 05 2026 Michał Wilkowski <86675144+m-wilkowski@users.noreply.github.com> - 0.4.0-1
 - Optional filter for the drift after middle button scrolling
 - Pause taps while typing, with the nubtap-keywatch system service

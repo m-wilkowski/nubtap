@@ -45,6 +45,10 @@ class Window(Adw.ApplicationWindow):
                                subtitle=_("Ignores taps for half a second after a key press"))
         settings.bind("pause-while-typing", typing, "active", Gio.SettingsBindFlags.DEFAULT)
         drift.add(typing)
+        buttons = Adw.SwitchRow(title=_("Block buttons while typing"),
+                                subtitle=_("Ignores the stick buttons for half a second after a key press"))
+        settings.bind("block-buttons-while-typing", buttons, "active", Gio.SettingsBindFlags.DEFAULT)
+        drift.add(buttons)
         page.add(drift)
 
         test = Adw.PreferencesGroup(title=_("Try it"))

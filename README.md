@@ -63,6 +63,11 @@ and tells nubtap only the time of a recent key press, rounded to a quarter secon
 in `/run/nubtap/typing`. Only the user of the active seat can enter
 `/run/nubtap`, through a POSIX ACL.
 
+**Block buttons while typing** (`block-buttons-while-typing`, on by default)
+drops presses of the three stick buttons for half a second after a key press,
+so a palm resting on them does not click or paste while you type. It uses the
+same typing mark and, like the drift filter, takes over the stick.
+
 Each click nubtap sends is logged at debug level: `journalctl --user -u nubtap -p debug`.
 
 To check a sensitivity level against a recording without clicking anything:

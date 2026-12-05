@@ -174,5 +174,27 @@ class TypingTest(unittest.TestCase):
         self.assertFalse(nubtap.typed_recently("/nonexistent/nubtap-typing", 100.0))
 
 
+
+class ButtonGateTest(unittest.TestCase):
+    BTN_LEFT, BTN_RIGHT = 0x110, 0x111
+
+    def test_press_right_after_typing_is_dropped_with_its_release(self):
+        gate = nubtap.ButtonGate()
+        self.assertFalse(gate.keep(self.BTN_LEFT, 1, typing=True))
+        self.assertFalse(gate.keep(self.BTN_LEFT, 0, typing=False))
+
+    def test_press_away_from_typing_passes(self):
+        gate = nubtap.ButtonGate()
+        self.assertTrue(gate.keep(self.BTN_LEFT, 1, typing=False))
+        self.assertTrue(gate.keep(self.BTN_LEFT, 0, typing=True))
+
+    def test_held_button_is_released_even_if_typing_starts(self):
+        gate = nubtap.ButtonGate()
+        self.assertTrue(gate.keep(self.BTN_RIGHT, 1, typing=False))
+        self.assertFalse(gate.keep(self.BTN_LEFT, 1, typing=True))
+        self.assertTrue(gate.keep(self.BTN_RIGHT, 0, typing=True))
+        self.assertFalse(gate.keep(self.BTN_LEFT, 0, typing=True))
+
+
 if __name__ == "__main__":
     unittest.main()
