@@ -61,8 +61,7 @@ half a second after a key press. Reading the keyboard means reading everything
 typed on it, so a separate system service, `nubtap-keywatch`, does it as root
 and tells nubtap only the time of a recent key press, rounded to a quarter second,
 in `/run/nubtap/typing`. Only the user of the active seat can enter
-`/run/nubtap`, through their own group (on systems where the primary group is
-shared, such as `users`, the pause stays off).
+`/run/nubtap`, through a POSIX ACL.
 
 Each click nubtap sends is logged at debug level: `journalctl --user -u nubtap -p debug`.
 
